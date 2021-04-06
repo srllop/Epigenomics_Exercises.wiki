@@ -261,13 +261,70 @@ awk 'BEGIN{FS=OFS="\t"}{print $4, $2}' > analyses/peaks.analysis/regulatory.elem
 
 ```
 awk 'BEGIN{FS=OFS="\t"} $1=="chr1" {if ($6=="+"){start=$2} else {start=$3}; print $4, start}' ../ATAC-seq/annotation/gencode.v24.protein.coding.gene.body.bed > analyses/gene.starts.tsv
+
+wc -l analyses/gene.starts.tsv
 ```
-    Task 5: Download or copy this python script inside the epigenomics_uvic/bin folder. Have a look at the help page of this script to understand how it works:
+There are 2047 peaks in gene.starts.tsv
+
+## Task 5: Download or copy this python script inside the epigenomics_uvic/bin folder. Have a look at the help page of this script to understand how it works:
 ```
-cp ../../Downloads/gent.distance.py ../bin
+# Copy the script in the bin directory
+cp /home/me/Downloads/get.distance.py /home/bin
+
+# Read the help of the script
+python ../bin/get.distance.py -h
 
 ```
+```
+# To read the python script
+cat ../bin/get.distance.py
 
+#Python script
+
+#!/uar/bin/env python
+
+#************
+# LIBRARIES *
+#************
+
+import sys
+from optparse import OptionParser
+
+
+#*****************
+# OPTION PARSING *
+#*****************
+
+parser = OptionParser()
+parser.add_option("-i", "--input", dest="input")
+parser.add_option("-s", "--start", dest="start")
+options, args = parser.parse_args()
+
+open_input = open(options.input)
+enhancer_start = int(options.start)
+
+
+#********
+# BEGIN *
+#********
+
+x=1000000 # set maximum distance to 1 Mb
+selectedGene="" # initialize the gene as empty
+selectedGeneStart=0 # initialize the start coordinate of the gene as empty
+
+for line in open_input.readlines(): # for each line in the input file
+	gene, y = line.strip().split('\t') # split the line into two columns based on a tab 
+	# define a variable called position that correspond to the integer of the start of the gene
+	# compute the absolute value of the difference between position and enhancer_start
+
+	# if this absolute value is lower than x
+		# this value will now be your current x
+		# save gene as selectedGene
+		# save position as selectedGeneStart
+
+print "\t".join([selectedGene, str(selectedGeneStart), str(x)])
+
+```
 
 This script takes as input two distinct arguments: 1) --input corresponds to the file gene.starts.tsv (i.e. the file you generated in Task #4); 2) --start corresponds to the 5' coordinate of a regulatory element. Complete the python script so that for a given coordinate --start the script returns the closest gene, the start of the gene and the distance of the regulatory element.
 
@@ -281,7 +338,12 @@ ENSG00000187642.9	982093 2093
 
 
 ```
-python ../bin/get.distance.py --input annotation/gene.starts.tsv --start 980000
+# Running the command to ensure it works fine
+python ../bin/get.distance.py --input analyses/gene.starts.tsv --start 980000
+
+# Correct output
+ENSG00000187642.9	982093	2093
+
 ```
 
 ## Task 6. For each regulatory element contained in the file regulatory.elements.starts.tsv, retrieve the closest gene and the distance to the closest gene using the python script you created above. Use the command below as a starting point:
