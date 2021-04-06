@@ -247,11 +247,11 @@ wc -l analyses/peaks.analysis/coordinates.with.both.peaks.stomach.outside.genes.
 
 ```
 grep -F "chr1" analyses/peaks.analysis/coordinates.with.both.peaks.sigmoid_colon.outside.genes.txt |\
-awk 'BEGIN{FS=OFS="\t"}{print $4, $2}' > analyses/peaks.analysis/regulatory.elements.ch1.sigmoid_colon.tsv
+awk 'BEGIN{FS=OFS="\t"}{print $4, $2}' > analyses/peaks.analysis/regulatory.elements.starts.sigmoid_colon.tsv
 
 
 grep -F "chr1" analyses/peaks.analysis/coordinates.with.both.peaks.stomach.outside.genes.txt |\
-awk 'BEGIN{FS=OFS="\t"}{print $4, $2}' > analyses/peaks.analysis/regulatory.elements.ch1.stomach.tsv
+awk 'BEGIN{FS=OFS="\t"}{print $4, $2}' > analyses/peaks.analysis/regulatory.elements.starts.stomach.tsv
 ```
 
 
@@ -281,7 +281,8 @@ cat ../bin/get.distance.py
 
 #Python script
 
-#!/uar/bin/env python
+#!/usr/bin/env python
+
 
 #************
 # LIBRARIES *
@@ -308,21 +309,22 @@ enhancer_start = int(options.start)
 # BEGIN *
 #********
 
-x=1000000 # set maximum distance to 1 Mb
+maximum=1000000 # set maximum distance to 1 Mb
 selectedGene="" # initialize the gene as empty
 selectedGeneStart=0 # initialize the start coordinate of the gene as empty
 
 for line in open_input.readlines(): # for each line in the input file
-	gene, y = line.strip().split('\t') # split the line into two columns based on a tab 
-	# define a variable called position that correspond to the integer of the start of the gene
-	# compute the absolute value of the difference between position and enhancer_start
+	gene, pos = line.strip().split('\t') # split the line into two columns based on a tab 
+	pos = int(pos) # define a variable called position that correspond to the integer of the start of the gene
+	dif = abs(pos-enhancer_start) # compute the absolute value of the difference between position and enhancer_start
 
-	# if this absolute value is lower than x
-		# this value will now be your current x
-		# save gene as selectedGene
-		# save position as selectedGeneStart
+	if dif< maximum : # if this absolute value is lower than x
+		maximum = dif # this value will now be your current x
+		selectedGene = gene # save gene as selectedGene
+		selectedGeneStart = pos # save position as selectedGeneStart
 
-print "\t".join([selectedGene, str(selectedGeneStart), str(x)])
+print "\t".join([selectedGene, str(selectedGeneStart), str(maximum)])
+
 
 ```
 
@@ -348,33 +350,39 @@ ENSG00000187642.9	982093	2093
 
 ## Task 6. For each regulatory element contained in the file regulatory.elements.starts.tsv, retrieve the closest gene and the distance to the closest gene using the python script you created above. Use the command below as a starting point:
 
+```
 cat regulatory.elements.starts.tsv | while read element start; do 
    python ../bin/get.distance.py ... # to be completed by you; 
 done > regulatoryElements.genes.distances.tsv
-
+```
 
 ```
-cat analyses/peaks.analysis/regulatory.elements.start.sigmoid_colon.tsv |column -t| while read element start; do 
-   python ../bin/get.distance.py ... --input annotation/gene.starts.tsv --start $start; 
-done > analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.tsv
+cat analyses/peaks.analysis/regulatory.elements.starts.sigmoid_colon.tsv | while read element start; do
+ python ../bin/get.distance.py --input analyses/gene.starts.tsv --start $start
+done > analyses/peaks.analysis/regulatoryElements.genes.distances.sigmoid_colon.tsv
 
-cat analyses/peaks.analysis/regulatory.elements.start.stomach.tsv |column -t| while read element start; do 
-   python ../bin/get.distance.py ... --input annotation/gene.starts.tsv --start $start; 
-done > analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.tsv
+cat analyses/peaks.analysis/regulatory.elements.starts.stomach.tsv | while read element start; do
+ python ../bin/get.distance.py --input analyses/gene.starts.tsv --start $start
+done > analyses/peaks.analysis/regulatoryElements.genes.distances.stomach.tsv
+
 ```
 ## Task 7: Use R to compute the mean and the median of the distances stored in regulatoryElements.genes.distances.tsv.
 
 ```
-cut -f3 analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.tsv > analyses/peaks.analysis/regulatoryElements.sigmoid_colon.col3.genes.distances.tsv
+#Save distances
+cut -f3 analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.tsv > analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.R.tsv
 
-Rscript -e 'mean(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.sigmoid_colon.col3.genes.distances.tsv ##50159.23
+#Calculate the mean 
+Rscript -e 'mean(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.R.tsv 
 
-Rscript -e 'median(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.sigmoid_colon.col3.genes.distances.tsv ##17629
+#Calculate the median
+Rscript -e 'median(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.R.tsv 
 
-cut -f3 analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.tsv > analyses/peaks.analysis/regulatoryElements.stomach.col3.genes.distances.tsv
+
+cut -f3 analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.tsv > analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.R.tsv
 
 
-Rscript -e 'mean(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.stomach.col3.genes.distances.tsv ##36120.64
+Rscript -e 'mean(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.R.tsv
 
-Rscript -e 'median(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.stomach.col3.genes.distances.tsv ##12888
+Rscript -e 'median(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.R.tsv 
 ```
