@@ -241,7 +241,7 @@ wc -l analyses/peaks.analysis/coordinates.with.both.peaks.stomach.outside.genes.
 
 
 ```
-31379 sigmoid colon peaks and 22416 for stomach
+There are 31379 sigmoid colon peaks and 22416 peaks for stomach.
 
 ## Task 3: Focus on regulatory elements that are located on chromosome 1 (hint: to parse a file based on the value of a specific column, have a look at what we did here), and generate a file regulatory.elements.starts.tsv that contains the name of the regulatory region (i.e. the name of the original ATAC-seq peak) and the start (5') coordinate of the region.
 
@@ -357,11 +357,11 @@ done > regulatoryElements.genes.distances.tsv
 ```
 
 ```
-cat analyses/peaks.analysis/regulatory.elements.starts.sigmoid_colon.tsv | while read element start; do
+cat analyses/peaks.analysis/regulatory.elements.starts.sigmoid_colon.tsv |column -t| while read element start; do
  python ../bin/get.distance.py --input analyses/gene.starts.tsv --start $start
 done > analyses/peaks.analysis/regulatoryElements.genes.distances.sigmoid_colon.tsv
 
-cat analyses/peaks.analysis/regulatory.elements.starts.stomach.tsv | while read element start; do
+cat analyses/peaks.analysis/regulatory.elements.starts.stomach.tsv |column -t| while read element start; do
  python ../bin/get.distance.py --input analyses/gene.starts.tsv --start $start
 done > analyses/peaks.analysis/regulatoryElements.genes.distances.stomach.tsv
 
@@ -369,20 +369,16 @@ done > analyses/peaks.analysis/regulatoryElements.genes.distances.stomach.tsv
 ## Task 7: Use R to compute the mean and the median of the distances stored in regulatoryElements.genes.distances.tsv.
 
 ```
-#Save distances
-cut -f3 analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.tsv > analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.R.tsv
-
-#Calculate the mean 
-Rscript -e 'mean(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.R.tsv 
-
-#Calculate the median
-Rscript -e 'median(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.sigmoid_colon.genes.distances.R.tsv 
-
-
-cut -f3 analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.tsv > analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.R.tsv
-
-
-Rscript -e 'mean(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.R.tsv
-
-Rscript -e 'median(as.numeric(readLines("stdin")))' < analyses/peaks.analysis/regulatoryElements.stomach.genes.distances.R.tsv 
+#Open R
+R
+#Load data
+sig_colon<-read.delim("analyses/peaks.analysis/regulatoryElements.genes.distances.sigmoid_colon.tsv", sep="\t")
+stomach<-read.delim("analyses/peaks.analysis/regulatoryElements.genes.distances.stomach.tsv", sep="\t")
+# Stomach 
+stomach_mean<-mean(stomach[,3]) # mean
+stomach_median<-median(stomach[,3]) #median
+# Sigmoid colon 
+sig_colon_mean<-mean(stomach[,3]) #mean
+sig_colon_median<-median(stomach[,3]) #median
 ```
+For the stomach the mean is 143907.3 and the median 50761 and for the sigmoid colon the mean is 143907.3 and the median 50761.
